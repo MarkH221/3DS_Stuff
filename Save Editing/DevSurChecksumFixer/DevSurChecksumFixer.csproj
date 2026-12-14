@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateBindingRedirects>false</GenerateBindingRedirects>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <AssemblyTitle>DevSurChecksumFixer</AssemblyTitle>
+    <Product>DevSurChecksumFixer</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Allows building the net48 target on machines without the .NET Framework targeting pack. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- The exe runs fine config-free on .NET Framework 4.8 (in-place CLR v4); keep releases to the single exe. -->
+  <Target Name="RemoveExeConfig" AfterTargets="Publish">
+    <Delete Files="$(PublishDir)$(TargetName).exe.config" Condition="Exists('$(PublishDir)$(TargetName).exe.config')" />
+  </Target>
+</Project>

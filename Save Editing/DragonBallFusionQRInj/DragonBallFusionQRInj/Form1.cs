@@ -36,8 +36,8 @@ namespace DragonBallFusionQRInj
                     parent = pathinfo.Parent.FullName;
                     dir = pathinfo.GetFiles();
                     folder = o.SelectedPath;
-                    game = dir.SingleOrDefault(i => i.Name == "game.jprm").FullName;
-                    character = dir.SingleOrDefault(i => i.Name == "character.jprm").FullName;
+                    game = dir.SingleOrDefault(static i => i.Name == "game.jprm").FullName;
+                    character = dir.SingleOrDefault(static i => i.Name == "character.jprm").FullName;
                 }
                 catch (Exception ex)
                 {
@@ -59,10 +59,10 @@ namespace DragonBallFusionQRInj
                     if (ccharacters.Checked)//Do Character Injects
                     {
                         Status("Injecting Characters.");
-
-                        characterstream.Position = 0x46f4;
-                        characterstream.Write([0xEE, 0x6D, 0x03, 0x00], 0, 4);
-                        characterstream.Write([0xC0, 0x00, 0x51, 0x02, 0xFF, 0xFF, 0x0E, 0x00, 0x0B, 0x00, 0x00, 0x00, 0xEE, 0x6D, 0x03, 0x00, 0x8E, 0x02, 0xA8, 0x0B, 0xD1, 0x01, 0x0F, 0x00, 0x0B, 0x00, 0x00, 0x00, 0xEE, 0x6D, 0x03, 0x00, 0x3C, 0x09, 0x13, 0x0A, 0xFF, 0xFF, 0x10, 0x00, 0x0B], 0, 41);
+                        WriteToStream(characterstream,0x46f4,[0xEE, 0x6D, 0x03, 0x00, 0xC0, 0x00, 0x51, 0x02, 0xFF, 0xFF, 0x0E, 0x00, 0x0B, 0x00, 0x00, 0x00, 0xEE, 0x6D, 0x03, 0x00, 0x8E, 0x02, 0xA8, 0x0B, 0xD1, 0x01, 0x0F, 0x00, 0x0B, 0x00, 0x00, 0x00, 0xEE, 0x6D, 0x03, 0x00, 0x3C, 0x09, 0x13, 0x0A, 0xFF, 0xFF, 0x10, 0x00, 0x0B]);
+                        //characterstream.Position = 0x46f4;
+                        //characterstream.Write([0xEE, 0x6D, 0x03, 0x00], 0, 4);
+                        //characterstream.Write([0xC0, 0x00, 0x51, 0x02, 0xFF, 0xFF, 0x0E, 0x00, 0x0B, 0x00, 0x00, 0x00, 0xEE, 0x6D, 0x03, 0x00, 0x8E, 0x02, 0xA8, 0x0B, 0xD1, 0x01, 0x0F, 0x00, 0x0B, 0x00, 0x00, 0x00, 0xEE, 0x6D, 0x03, 0x00, 0x3C, 0x09, 0x13, 0x0A, 0xFF, 0xFF, 0x10, 0x00, 0x0B], 0, 41);
                         Status("Characters Injected.");
                     }
 
@@ -70,14 +70,18 @@ namespace DragonBallFusionQRInj
                     {
                         //This is messy and i'm sure it overwrites an item of clothing thats easily replaced but w/e
                         Status("Injecting Clothes.");
-                        characterstream.Position = 0x4dd6;
-                        characterstream.WriteByte(0x80);
-                        characterstream.Position = 0x4dda;
-                        characterstream.Write([0x0C, 0x08], 0, 2);
-                        characterstream.Position = 0x4dfe;
-                        characterstream.WriteByte(0x80);
-                        characterstream.Position = 0x4e02;
-                        characterstream.Write([0x0C, 0x08], 0, 2);
+                        WriteToStream(characterstream,0x4dd6,0x80);
+                        //characterstream.Position = 0x4dd6;
+                        //characterstream.WriteByte(0x80);
+                        WriteToStream(characterstream, 0x4dda, [0x0C, 0x08]);
+                        //characterstream.Position = 0x4dda;
+                        //characterstream.Write([0x0C, 0x08], 0, 2);
+                        WriteToStream(characterstream, 0x4dfe, 0x80);
+                        //characterstream.Position = 0x4dfe;
+                        //characterstream.WriteByte(0x80);
+                        WriteToStream(characterstream, 0x4e02, [0x0C, 0x08]);
+                        //characterstream.Position = 0x4e02;
+                        //characterstream.Write([0x0C, 0x08], 0, 2);
                         Status("Clothes Injected.");
                     }
                     //CRC Update
@@ -96,8 +100,9 @@ namespace DragonBallFusionQRInj
                     var gamestream = new MemoryStream(buffer, true);
 
                     Status("Injecting Gohanks.");
-                    gamestream.Position = 0x1368;
-                    gamestream.WriteByte(0xDF);
+                    WriteToStream(gamestream,0x1368,0xDF);
+                    //gamestream.Position = 0x1368;
+                    //gamestream.WriteByte(0xDF);
                     Status("Gohanks Injected.");
                     //CRC Update
                     Status("Updating CRC.");
@@ -119,8 +124,19 @@ namespace DragonBallFusionQRInj
 
             Status("Injections finished.");
             MessageBox.Show("Done.", "Injections Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
 
+           
+        }
+        private static void WriteToStream(MemoryStream stream,Int32 position,byte value)
+            {
+                stream.Position = position;
+                stream.WriteByte(value);
+            }
+        private static void WriteToStream(MemoryStream stream, Int32 position, byte[] value)
+            {
+                stream.Position = position;
+                stream.Write(value, 0, value.Length);
+            }
         private void Backup()
         {
             _ = $@"{parent}\{folder}";
