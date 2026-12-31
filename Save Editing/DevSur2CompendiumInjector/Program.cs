@@ -12,6 +12,38 @@ namespace DevSur2CompendiumInjector
         // Last compendium slot we write to (Seth, 0x2E10) plus its 32-byte entry.
         private const int MinSaveLength = 0x2E10 + 32;
 
+        // Fusion-eligibility gate bits, replicating what the game sets when
+        // a SpotPass addon is received (setter at 0x366BD0: for each demon
+        // code in addon*.bin, index via the code list at 0x56EE40, then set
+        // bit idx at saveStruct+0x690+0x337 (idx<0x40) or +0x54C (idx>=0x40);
+        // the save struct serializes 1:1 to the file, so 0x690+0x337=0x9C7
+        // and 0x690+0x54C=0xBDC are the file offsets). Only the 24 Fusion
+        // Pack demons are in the list index range used here; Durarara and
+        // Frost Five are not gated by this bitfield.
+        private static readonly Dictionary<int, int> GateIndex = new()
+        {
+            { 0x125, 52 }, { 0x126, 53 },
+            { 0x133, 58 }, { 0x134, 59 }, { 0x135, 60 }, { 0x136, 61 },
+            { 0x10E, 62 }, { 0x10F, 63 }, { 0x110, 64 }, { 0x111, 65 },
+            { 0x112, 66 }, { 0x113, 67 }, { 0x114, 68 }, { 0x115, 69 },
+            { 0x116, 70 }, { 0x117, 71 }, { 0x118, 72 }, { 0x119, 73 },
+            { 0x11A, 74 }, { 0x11B, 75 }, { 0x11C, 76 }, { 0x11D, 77 },
+            { 0x11E, 78 }, { 0x11F, 79 },
+        };
+
+        private static void SetFusionGateBit(FileStream fs, ushort code)
+        {
+            if (!GateIndex.TryGetValue(code, out int idx))
+                return;
+            long byteOffset = idx < 0x40 ? 0x9C7 + (idx >> 3) : 0xBDC + ((idx - 0x40) >> 3);
+            int bit = idx & 7;
+            fs.Position = byteOffset;
+            int b = fs.ReadByte();
+            if (b < 0) return;
+            fs.Position = byteOffset;
+            fs.WriteByte((byte)(b | (1 << bit)));
+        }
+
         private static void Exit()
         {
             Console.WriteLine("Press any key to exit.");
@@ -101,7 +133,7 @@ namespace DevSur2CompendiumInjector
 
         private static void Main(string[] args)
         {
-            Console.WriteLine("Devil Survivor 2: Record Breaker - Compendium Injector V4.0\n");
+            Console.WriteLine("Devil Survivor 2: Record Breaker - Compendium Injector V4.1\n");
 
             // First existing file = save path; any other argument is a pack
             // selection spec (e.g. "1-2,4"), matching the interactive prompt.
@@ -180,6 +212,7 @@ namespace DevSur2CompendiumInjector
                         Console.Write($"Injecting {d.Name} from DLC:{d.DLC}...");
                         fs.Position = d.Offset;
                         fs.Write(d.Entry, 0, d.Entry.Length);
+                        SetFusionGateBit(fs, d.Code);
                         Console.WriteLine("Done");
                         injected++;
                     }

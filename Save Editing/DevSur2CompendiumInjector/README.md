@@ -1,4 +1,4 @@
-# Devil Survivor 2: Record Breaker — Compendium Injector V3.0
+# Devil Survivor 2: Record Breaker — Compendium Injector V4.1
 
 This injector unlocks the SpotPass/DLC compendium content in Devil Survivor 2
 Record Breaker: the Durarara!! characters, the Frost Five, and all four
@@ -47,3 +47,5 @@ You can also pass a pack selection as a command-line argument, e.g.
   (the SpotPass-fresh delivered state); HP/MP/racial come from wiki/captured
   data where the table doesn't carry them. The injector verifies each
   compendium slot's demon code before writing and skips mismatches.
+- For Fusion Pack demons the injector also sets the game's SpotPass
+  fusion-gate bits, replicating a legitimate SpotPass receipt.
